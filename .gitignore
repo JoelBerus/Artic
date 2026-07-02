@@ -33,6 +33,5 @@ coverage/
 playwright-report/
 test-results/
 
-# Fixture build artifacts
-fixtures/*/node_modules/
-fixtures/*/dist/
+# Local clones of demo/fixture projects (live in their own repos)
+fixtures/

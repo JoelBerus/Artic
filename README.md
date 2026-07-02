@@ -4,7 +4,7 @@
 
 Artic is a desktop visual editor + AI-first IDE for React. It runs your actual React app live — dev server, HMR and all — and lets you select and edit elements Figma-style (styles, layout, text, variants). Every change is written back to your source code as a clean, reviewable diff. No proprietary format, no lock-in: Artic edits the project you already have.
 
-> **Status: Phase 0 — Architecture.** This repository currently contains the full technical design, ADRs, roadmap, and agent definitions. Implementation starts with [Phase 1](docs/ROADMAP.md).
+> **Status: demo (Phase 0 — Architecture).** This repository currently contains the full technical design, ADRs, roadmap, and agent definitions. Implementation starts with [Phase 1](docs/ROADMAP.md). The reference project Artic opens and edits lives at [vite-react-tailwind](https://github.com/JoelBerus/vite-react-tailwind).
 
 ## Why Artic
 

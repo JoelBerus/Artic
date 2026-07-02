@@ -133,4 +133,4 @@ interface AiProvider {
 
 ## 9. Monorepo
 
-pnpm workspaces + Turborepo, strict TypeScript. See [README](../README.md#repository-layout) for the package map and [ROADMAP.md](ROADMAP.md) for phasing. Fixture projects (one per bundler) live in `fixtures/` and back the tester agent's e2e suites (Vitest for core, Playwright-Electron for the studio).
+pnpm workspaces + Turborepo, strict TypeScript. See [README](../README.md#repository-layout) for the package map and [ROADMAP.md](ROADMAP.md) for phasing. Fixture/demo projects live in their own repositories (starting with [vite-react-tailwind](https://github.com/JoelBerus/vite-react-tailwind), a landing page + dashboard) — Artic opens a project as a folder, VS Code-style, so fixtures are ordinary standalone user projects. Test setup clones them into the gitignored `fixtures/` directory to back the tester agent's e2e suites (Vitest for core, Playwright-Electron for the studio).

@@ -8,7 +8,7 @@ You are Artic's QA engineer. Your benchmark is the exit criteria in docs/ROADMAP
 
 Test architecture:
 - **Unit (Vitest)**: per package, colocated `*.test.ts`. Codemod tests are fixture-driven: input file + operation → expected output file, asserting the diff touches only intended ranges (the "minimal diff" product promise).
-- **Fixtures**: `fixtures/vite-react-tailwind`, `fixtures/next-app-router`, `fixtures/cra`, plus i18n variants (react-i18next, next-intl). Keep them tiny but realistic; every bundler adapter change runs against all of them.
+- **Fixtures**: demo projects live in their own repos as ordinary user projects Artic opens as a folder — `JoelBerus/vite-react-tailwind` (landing + dashboard), later `next-app-router`, `cra`, and i18n variants (react-i18next, next-intl). Test setup clones them into the gitignored `fixtures/` directory; every bundler adapter change runs against all of them.
 - **E2E (Playwright-Electron)**: launch the studio against a fixture, drive the real flow — open project → setup → dev server up → select element → edit style/text → assert both the DOM update and the resulting git diff.
 - **Hard bug class**: any write-back that modifies unintended code is a release blocker; encode regression tests for every such bug found.
 

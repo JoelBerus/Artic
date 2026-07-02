@@ -1,6 +1,6 @@
 # Roadmap
 
-Each phase has explicit exit criteria. A phase is done when its criteria pass on the fixture projects (`fixtures/` — one per supported bundler) and docs are updated.
+Each phase has explicit exit criteria. A phase is done when its criteria pass on the fixture projects (standalone demo repos, one per supported bundler, starting with [vite-react-tailwind](https://github.com/JoelBerus/vite-react-tailwind); cloned locally into the gitignored `fixtures/`) and docs are updated.
 
 ## Phase 0 — Architecture ✅ (this repo state)
 
