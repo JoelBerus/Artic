@@ -1,0 +1,22 @@
+{
+  "name": "artic",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Artic — a Figma-style visual editor + AI-first IDE that runs your real React app live and writes design changes back to your source code.",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.0",
+    "typescript": "^5.7.0"
+  }
+}
