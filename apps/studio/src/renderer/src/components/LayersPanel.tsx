@@ -30,14 +30,11 @@ function Node(props: {
 export function LayersPanel(props: { send: React.MutableRefObject<(cmd: EditorCommand) => void> }) {
   const tree = useStudio((s) => s.tree);
   return (
-    <aside className="panel left">
-      <h2>Layers</h2>
-      <div className="body">
-        {tree.length === 0 && <p className="hint">Waiting for the app…</p>}
-        {tree.map((n) => (
-          <Node key={n.articId} node={n} depth={0} send={props.send} />
-        ))}
-      </div>
-    </aside>
+    <div className="body">
+      {tree.length === 0 && <p className="hint">Waiting for the app…</p>}
+      {tree.map((n) => (
+        <Node key={n.articId} node={n} depth={0} send={props.send} />
+      ))}
+    </div>
   );
 }

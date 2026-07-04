@@ -15,6 +15,16 @@ const api = {
   redo: () => ipcRenderer.invoke("edit:redo"),
   canUndoRedo: () => ipcRenderer.invoke("edit:can"),
   elementCode: (articId: string) => ipcRenderer.invoke("element:code", articId),
+  readFile: (path: string) => ipcRenderer.invoke("file:read", path),
+  writeFile: (path: string, content: string) => ipcRenderer.invoke("file:write", { path, content }),
+  git: {
+    overview: () => ipcRenderer.invoke("git:overview"),
+    diff: (path?: string) => ipcRenderer.invoke("git:diff", path),
+    checkout: (branch: string) => ipcRenderer.invoke("git:checkout", branch),
+    createBranch: (branch: string) => ipcRenderer.invoke("git:create-branch", branch),
+    commit: (message: string) => ipcRenderer.invoke("git:commit", message),
+    discard: (path: string) => ipcRenderer.invoke("git:discard", path),
+  },
 };
 
 export type StudioApi = typeof api;

@@ -55,6 +55,15 @@ export function Preview(props: {
           className={`overlay ${designing ? "" : "pass-through"}`}
           onMouseMove={designing ? onMove : undefined}
           onClick={designing ? onClick : undefined}
+          onDoubleClick={
+            designing
+              ? () => {
+                  // Double-click = jump straight into text editing.
+                  const input = document.getElementById("text-input");
+                  if (input) (input as HTMLInputElement).select();
+                }
+              : undefined
+          }
           onMouseLeave={
             designing ? () => useStudio.getState().set({ hover: null }) : undefined
           }

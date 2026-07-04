@@ -47,6 +47,10 @@ export const ElementRefSchema = z.object({
   className: z.string(),
   /** Direct text content if the element has a single text child (else null). */
   text: z.string().nullable(),
+  /** Live props of the owning function component (safe-serialized JSON), if resolvable. */
+  props: z.string().nullable().optional(),
+  /** Name of the owning function component from the fiber tree, if resolvable. */
+  ownerName: z.string().nullable().optional(),
 });
 export type ElementRef = z.infer<typeof ElementRefSchema>;
 
@@ -94,6 +98,15 @@ export const BridgeEventSchema = z.discriminatedUnion("type", [
     type: z.literal("bridge:tree"),
     protocolVersion: z.literal(PROTOCOL_VERSION),
     payload: z.array(TreeNodeSchema),
+  }),
+  z.object({
+    type: z.literal("bridge:console"),
+    protocolVersion: z.literal(PROTOCOL_VERSION),
+    payload: z.object({
+      level: z.enum(["log", "info", "warn", "error"]),
+      text: z.string(),
+      ts: z.number(),
+    }),
   }),
 ]);
 export type BridgeEvent = z.infer<typeof BridgeEventSchema>;

@@ -26,6 +26,31 @@ export interface StudioApi {
   elementCode: (
     articId: string
   ) => Promise<{ ok: true; code: string; startLine: number } | { ok: false; error: string }>;
+  readFile: (path: string) => Promise<{ ok: true; content: string } | { ok: false; error: string }>;
+  writeFile: (
+    path: string,
+    content: string
+  ) => Promise<{ ok: true; changed: boolean } | { ok: false; error: string }>;
+  git: {
+    overview: () => Promise<GitResult<GitOverview>>;
+    diff: (path?: string) => Promise<GitResult<string>>;
+    checkout: (branch: string) => Promise<GitResult<void>>;
+    createBranch: (branch: string) => Promise<GitResult<void>>;
+    commit: (message: string) => Promise<GitResult<{ hash: string }>>;
+    discard: (path: string) => Promise<GitResult<void>>;
+  };
+}
+
+export type GitResult<T> = { ok: true; data: T } | { ok: false; error: string };
+
+export interface GitOverview {
+  isRepo: boolean;
+  branch: string | null;
+  branches: string[];
+  files: { path: string; code: string }[];
+  ahead: number;
+  behind: number;
+  lastCommits: { hash: string; message: string; date: string }[];
 }
 
 export const artic: StudioApi = (window as unknown as { artic: StudioApi }).artic;

@@ -403,3 +403,181 @@ textarea {
   font-size: 11px;
   padding: 2px 4px;
 }
+
+/* Panel tabs (left panel + dock) */
+.panel-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 6px 8px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+.panel-tabs button {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 6px 6px 0 0;
+  height: 26px;
+}
+.panel-tabs button.active {
+  color: var(--accent);
+  background: var(--bg-raised);
+}
+
+.center-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Bottom dock */
+.dock {
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dock.open {
+  height: 260px;
+}
+.dock-tabs {
+  border-bottom: none;
+  padding: 2px 8px 0;
+}
+.dock.open .dock-tabs {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.code-panel,
+.console-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.code-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  flex-shrink: 0;
+}
+.code-panel-head .spacer {
+  flex: 1;
+}
+.code-panel-editor {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+.code-panel-editor .cm-editor {
+  height: 100%;
+  font-size: 12px;
+}
+.code-panel-editor .cm-editor.cm-focused {
+  outline: none;
+}
+
+/* Console */
+.console-list {
+  flex: 1;
+  overflow: auto;
+  padding: 4px 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11.5px;
+  user-select: text;
+}
+.console-line {
+  display: flex;
+  gap: 10px;
+  padding: 2px 12px;
+  border-bottom: 1px solid rgba(42, 49, 58, 0.5);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.console-time {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.console-warn {
+  color: var(--warning);
+}
+.console-error {
+  color: var(--danger);
+}
+.console-info,
+.console-log {
+  color: var(--text-primary);
+}
+
+/* Git panel */
+.git-file {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.git-file .linkish {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  height: 24px;
+  padding: 0 4px;
+  min-width: 0;
+  text-align: left;
+}
+.git-file .linkish:hover {
+  background: var(--bg-raised);
+}
+.git-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+  flex: 1;
+}
+.git-code {
+  font-weight: 700;
+  font-size: 11px;
+  width: 14px;
+  flex-shrink: 0;
+}
+.git-m {
+  color: var(--warning);
+}
+.git-u,
+.git-a {
+  color: var(--success);
+}
+.git-d {
+  color: var(--danger);
+}
+.git-discard {
+  height: 22px;
+  padding: 0 6px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+}
+.git-discard:hover {
+  color: var(--danger);
+  background: var(--bg-raised);
+}
+.diff-block {
+  max-height: 220px;
+}
+.diff-add {
+  color: var(--success);
+}
+.diff-del {
+  color: var(--danger);
+}
+.diff-hunk {
+  color: var(--accent);
+}
