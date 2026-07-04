@@ -57,6 +57,106 @@ function directText(el: Element): string | null {
   return null;
 }
 
+// ---------------------------------------------------------------------------
+// Console proxy — mirrors app console output to the editor. Patched methods
+// still call through to the originals; failures here must never break the app.
+// ---------------------------------------------------------------------------
+
+function safeStringify(value: unknown, depth = 0): string {
+  try {
+    if (value === null || value === undefined) return String(value);
+    const t = typeof value;
+    if (t === "string") return value as string;
+    if (t === "number" || t === "boolean" || t === "bigint") return String(value);
+    if (t === "function") return `ƒ ${(value as { name?: string }).name || "anonymous"}()`;
+    if (value instanceof Error) return `${value.name}: ${value.message}`;
+    if (value instanceof Element) return `<${value.tagName.toLowerCase()}>`;
+    if (depth >= 2) return Array.isArray(value) ? `Array(${value.length})` : "{…}";
+    if (Array.isArray(value)) {
+      return `[${value.slice(0, 10).map((v) => safeStringify(v, depth + 1)).join(", ")}${value.length > 10 ? ", …" : ""}]`;
+    }
+    const entries = Object.entries(value as Record<string, unknown>).slice(0, 12);
+    return `{${entries.map(([k, v]) => `${k}: ${safeStringify(v, depth + 1)}`).join(", ")}}`;
+  } catch {
+    return "[unserializable]";
+  }
+}
+
+const CONSOLE_LEVELS = ["log", "info", "warn", "error"] as const;
+for (const level of CONSOLE_LEVELS) {
+  const original = console[level].bind(console);
+  console[level] = (...args: unknown[]) => {
+    original(...args);
+    try {
+      post("bridge:console", {
+        level,
+        text: args.map((a) => safeStringify(a)).join(" "),
+        ts: Date.now(),
+      });
+    } catch {
+      /* never break the host app */
+    }
+  };
+}
+window.addEventListener("error", (e) => {
+  post("bridge:console", {
+    level: "error",
+    text: `Uncaught ${e.message} (${e.filename?.split("/").pop() ?? "?"}:${e.lineno})`,
+    ts: Date.now(),
+  });
+});
+window.addEventListener("unhandledrejection", (e) => {
+  post("bridge:console", {
+    level: "error",
+    text: `Unhandled rejection: ${safeStringify(e.reason)}`,
+    ts: Date.now(),
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Live props via React fiber — walk up from the host element's fiber to the
+// nearest function/class component and serialize its memoizedProps.
+// ---------------------------------------------------------------------------
+
+function fiberOf(el: Element): { return?: unknown } | null {
+  for (const key of Object.keys(el)) {
+    if (key.startsWith("__reactFiber$")) {
+      return (el as unknown as Record<string, { return?: unknown }>)[key] ?? null;
+    }
+  }
+  return null;
+}
+
+interface FiberLike {
+  type?: unknown;
+  memoizedProps?: Record<string, unknown>;
+  return?: FiberLike | null;
+}
+
+function ownerComponent(el: Element): { name: string; props: string } | null {
+  try {
+    let fiber = fiberOf(el) as FiberLike | null;
+    let hops = 0;
+    while (fiber && hops < 50) {
+      const t = fiber.type;
+      if (typeof t === "function") {
+        const name = (t as { displayName?: string; name?: string }).displayName ?? (t as { name?: string }).name ?? "Anonymous";
+        const props: Record<string, string> = {};
+        for (const [k, v] of Object.entries(fiber.memoizedProps ?? {})) {
+          if (k === "children") continue;
+          props[k] = safeStringify(v, 1);
+        }
+        return { name, props: JSON.stringify(props) };
+      }
+      fiber = fiber.return ?? null;
+      hops++;
+    }
+  } catch {
+    /* fiber internals shift between React versions — degrade to null */
+  }
+  return null;
+}
+
 function componentNameFor(el: Element): string | undefined {
   const id = el.getAttribute(ATTR);
   if (!id) return undefined;
@@ -70,6 +170,7 @@ function componentNameFor(el: Element): string | undefined {
 function elementRef(el: Element) {
   const id = el.getAttribute(ATTR);
   if (!id) return null;
+  const owner = ownerComponent(el);
   return {
     articId: id,
     tag: el.tagName.toLowerCase(),
@@ -78,6 +179,8 @@ function elementRef(el: Element) {
     computed: styleSummary(el),
     className: typeof el.className === "string" ? el.className : "",
     text: directText(el),
+    props: owner?.props ?? null,
+    ownerName: owner?.name ?? null,
   };
 }
 

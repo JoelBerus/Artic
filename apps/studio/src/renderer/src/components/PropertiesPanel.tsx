@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useStudio } from "../store";
-import { artic } from "../api";
 import {
   BG_COLORS,
   FAMILIES,
@@ -17,18 +16,19 @@ export function PropertiesPanel(props: {
   const selected = useStudio((s) => s.selected);
   const [classDraft, setClassDraft] = useState("");
   const [textDraft, setTextDraft] = useState("");
-  const [code, setCode] = useState<string | null>(null);
 
   useEffect(() => {
     setClassDraft(selected?.className ?? "");
     setTextDraft(selected?.text?.trim() ?? "");
-    setCode(null);
-    if (selected) {
-      void artic.elementCode(selected.articId).then((res) => {
-        if (res.ok) setCode(res.code);
-      });
-    }
   }, [selected?.articId, selected?.className, selected?.text]);
+
+  const liveProps: Record<string, string> = (() => {
+    try {
+      return selected?.props ? (JSON.parse(selected.props) as Record<string, string>) : {};
+    } catch {
+      return {};
+    }
+  })();
 
   if (!selected) {
     return (
@@ -149,10 +149,21 @@ export function PropertiesPanel(props: {
           </div>
         </section>
 
-        {code && (
+        {selected.ownerName && Object.keys(liveProps).length > 0 && (
           <section>
-            <label>Code</label>
-            <pre className="code-block">{code}</pre>
+            <label>
+              Props · <span style={{ color: "var(--accent)" }}>{selected.ownerName}</span> (live)
+            </label>
+            <div className="kv">
+              {Object.entries(liveProps).map(([k, v]) => (
+                <span key={"k" + k} className="k" style={{ display: "contents" }}>
+                  <span className="k">{k}</span>
+                  <span className="v" title={v}>
+                    {v}
+                  </span>
+                </span>
+              ))}
+            </div>
           </section>
         )}
       </div>

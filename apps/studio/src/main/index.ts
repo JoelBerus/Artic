@@ -15,10 +15,21 @@ import {
 import { parseArticId } from "@artic/protocol";
 import { nodeFs } from "./nodefs";
 import { DevServerManager } from "./devserver";
+import { GitService } from "./git";
 
 const devServer = new DevServerManager();
 const history = new EditHistory(nodeFs);
+const gitService = new GitService();
 let currentProject: ProjectInfo | null = null;
+
+/** Resolve a project-relative path, rejecting escapes outside the root. */
+function resolveProjectFile(rel: unknown): string {
+  if (!currentProject) throw new Error("No project open.");
+  if (typeof rel !== "string" || rel.includes("..") || rel.startsWith("/")) {
+    throw new Error("Invalid file path.");
+  }
+  return join(currentProject.root, rel);
+}
 
 function createWindow(): void {
   const win = new BrowserWindow({
@@ -155,6 +166,65 @@ function registerIpc(): void {
       return { ok: false as const, error: errMessage(e) };
     }
   });
+
+  // -------------------------------------------------------------------------
+  // Files (code panel)
+  // -------------------------------------------------------------------------
+
+  ipcMain.handle("file:read", async (_e, rel: unknown) => {
+    try {
+      return { ok: true as const, content: await nodeFs.readFile(resolveProjectFile(rel)) };
+    } catch (e) {
+      return { ok: false as const, error: errMessage(e) };
+    }
+  });
+
+  ipcMain.handle("file:write", async (_e, payload: { path: unknown; content: unknown }) => {
+    try {
+      const abs = resolveProjectFile(payload.path);
+      if (typeof payload.content !== "string") throw new Error("Invalid content.");
+      const before = await nodeFs.readFile(abs);
+      if (before === payload.content) return { ok: true as const, changed: false };
+      await nodeFs.writeFile(abs, payload.content);
+      history.record({ file: abs, before, after: payload.content });
+      return { ok: true as const, changed: true };
+    } catch (e) {
+      return { ok: false as const, error: errMessage(e) };
+    }
+  });
+
+  // -------------------------------------------------------------------------
+  // Git
+  // -------------------------------------------------------------------------
+
+  const gitCall = async <T>(fn: () => Promise<T>) => {
+    try {
+      return { ok: true as const, data: await fn() };
+    } catch (e) {
+      return { ok: false as const, error: errMessage(e) };
+    }
+  };
+
+  ipcMain.handle("git:overview", () => gitCall(() => gitService.overview()));
+  ipcMain.handle("git:diff", (_e, path?: unknown) =>
+    gitCall(() => gitService.diff(typeof path === "string" ? path : undefined))
+  );
+  ipcMain.handle("git:checkout", (_e, branch: unknown) => {
+    if (typeof branch !== "string" || !branch.trim()) throw new Error("Invalid branch.");
+    return gitCall(() => gitService.checkout(branch));
+  });
+  ipcMain.handle("git:create-branch", (_e, branch: unknown) => {
+    if (typeof branch !== "string" || !/^[\w./-]+$/.test(branch)) throw new Error("Invalid branch name.");
+    return gitCall(() => gitService.createBranch(branch));
+  });
+  ipcMain.handle("git:commit", (_e, message: unknown) => {
+    if (typeof message !== "string") throw new Error("Invalid message.");
+    return gitCall(() => gitService.commitAll(message));
+  });
+  ipcMain.handle("git:discard", (_e, path: unknown) => {
+    if (typeof path !== "string") throw new Error("Invalid path.");
+    return gitCall(() => gitService.discardFile(path));
+  });
 }
 
 function relativeEdit(absFile: string): { file: string } {
@@ -165,6 +235,7 @@ function relativeEdit(absFile: string): { file: string } {
 async function openProject(root: string): Promise<ProjectInfo> {
   await devServer.stop();
   currentProject = await detectProject(nodeFs, root);
+  gitService.open(root);
   return currentProject;
 }
 

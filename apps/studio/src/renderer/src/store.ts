@@ -16,6 +16,15 @@ export const BREAKPOINTS: Breakpoint[] = [
   { name: "Desktop", width: 1280 },
 ];
 
+export interface ConsoleEntry {
+  level: "log" | "info" | "warn" | "error";
+  text: string;
+  ts: number;
+}
+
+export type LeftTab = "layers" | "git";
+export type DockTab = "code" | "console" | null;
+
 interface StudioState {
   project: ProjectInfo | null;
   serverUrl: string | null;
@@ -28,9 +37,15 @@ interface StudioState {
   tree: TreeNode[];
   canUndo: boolean;
   canRedo: boolean;
+  leftTab: LeftTab;
+  dockTab: DockTab;
+  console: ConsoleEntry[];
+  /** Bumped after undo/redo/commit so panels refetch file/git state. */
+  fsVersion: number;
 
   set: (partial: Partial<StudioState>) => void;
   select: (el: ElementRef | null) => void;
+  pushConsole: (entry: ConsoleEntry) => void;
 }
 
 export const useStudio = create<StudioState>((set) => ({
@@ -45,7 +60,13 @@ export const useStudio = create<StudioState>((set) => ({
   tree: [],
   canUndo: false,
   canRedo: false,
+  leftTab: "layers",
+  dockTab: null,
+  console: [],
+  fsVersion: 0,
 
   set: (partial) => set(partial),
   select: (el) => set({ selected: el, hover: null }),
+  pushConsole: (entry) =>
+    set((s) => ({ console: [...s.console.slice(-499), entry] })),
 }));

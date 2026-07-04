@@ -38,6 +38,9 @@ export function useBridgeChannel(iframeRef: React.RefObject<HTMLIFrameElement>) 
         case "bridge:tree":
           set({ tree: msg.payload });
           break;
+        case "bridge:console":
+          useStudio.getState().pushConsole(msg.payload);
+          break;
       }
     };
     window.addEventListener("message", onMessage);

@@ -23,12 +23,19 @@ The narrowest slice that proves the whole loop:
 
 *Deferred to Phase 2:* live CSS override pre-write-back (HMR latency proved acceptable), ⌥ distance measurements, double-click text editing in the canvas, preview in `WebContentsView` (Phase 1 uses an iframe inside the renderer — revisit ADR-0004 when embedded DevTools lands).
 
-## Phase 2 — Any bundler + code & debug panels
+## Phase 2 — Any bundler + code & debug panels 🔨 (slice 1 done)
 
-- Next.js (App Router; SWC plugin or Babel fallback per ADR-0002) and CRA/webpack adapters.
-- Element code panel (CodeMirror 6), live props via fiber (bippy), console proxy, embedded Chromium DevTools (`setDevToolsWebContents`).
-- Integrated git: branches, status, commit, diff view (simple-git in main process).
-- IDE settings: themes, fonts, persisted Dockview layouts.
+Done (verified by `apps/studio/e2e/phase2.mjs`):
+- ✅ **Integrated git** (simple-git in main): branch list/switch/create, status with per-file state, inline colored diff, discard file, commit-all, recent commits.
+- ✅ **Element code panel** (CodeMirror 6): opens the selected element's file scrolled to the element, syntax highlighting, editable, ⌘S saves through the undo history → HMR.
+- ✅ **Console proxy**: app console (log/info/warn/error, objects safe-serialized) + uncaught errors/rejections mirrored into a filterable Console dock.
+- ✅ **Live props via fiber**: owning function component's props shown live in the properties panel.
+- ✅ Double-click on canvas jumps to text editing.
+
+Remaining for Phase 2:
+- Next.js (App Router; SWC plugin or Babel fallback per ADR-0002) and CRA/webpack adapters, with fixtures.
+- Embedded Chromium DevTools (`setDevToolsWebContents`) — requires migrating the preview to `WebContentsView` (ADR-0004).
+- IDE settings: themes, fonts, persisted layouts (Dockview).
 
 **Exit criteria:** the Phase 1 loop passes on Next.js and CRA fixtures; DevTools inspects the selected element.
 

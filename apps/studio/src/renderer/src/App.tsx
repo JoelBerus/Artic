@@ -7,6 +7,65 @@ import { Toolbar } from "./components/Toolbar";
 import { Preview } from "./components/Preview";
 import { LayersPanel } from "./components/LayersPanel";
 import { PropertiesPanel } from "./components/PropertiesPanel";
+import { GitPanel } from "./components/GitPanel";
+import { CodePanel } from "./components/CodePanel";
+import { ConsolePanel } from "./components/ConsolePanel";
+
+function LeftPanel(props: { send: ReturnType<typeof useBridgeChannel> }) {
+  const { leftTab, set } = useStudio();
+  return (
+    <aside className="panel left">
+      <div className="panel-tabs" role="tablist">
+        <button
+          role="tab"
+          aria-selected={leftTab === "layers"}
+          className={leftTab === "layers" ? "active" : ""}
+          onClick={() => set({ leftTab: "layers" })}
+        >
+          Layers
+        </button>
+        <button
+          role="tab"
+          aria-selected={leftTab === "git"}
+          className={leftTab === "git" ? "active" : ""}
+          onClick={() => set({ leftTab: "git" })}
+        >
+          Git
+        </button>
+      </div>
+      {leftTab === "layers" ? <LayersPanel send={props.send} /> : <GitPanel />}
+    </aside>
+  );
+}
+
+function Dock() {
+  const { dockTab, console: entries, set } = useStudio();
+  const errors = entries.filter((e) => e.level === "error").length;
+  return (
+    <div className={`dock ${dockTab ? "open" : ""}`}>
+      <div className="panel-tabs dock-tabs" role="tablist">
+        <button
+          role="tab"
+          aria-selected={dockTab === "code"}
+          className={dockTab === "code" ? "active" : ""}
+          onClick={() => set({ dockTab: dockTab === "code" ? null : "code" })}
+        >
+          Code
+        </button>
+        <button
+          role="tab"
+          aria-selected={dockTab === "console"}
+          className={dockTab === "console" ? "active" : ""}
+          onClick={() => set({ dockTab: dockTab === "console" ? null : "console" })}
+        >
+          Console{errors > 0 ? ` (${errors})` : ""}
+        </button>
+      </div>
+      {dockTab === "code" && <CodePanel />}
+      {dockTab === "console" && <ConsolePanel />}
+    </div>
+  );
+}
 
 export default function App() {
   const { project, serverUrl, error, set } = useStudio();
@@ -47,7 +106,7 @@ export default function App() {
         set({ error: res.error ?? "Edit failed" });
         return;
       }
-      set({ error: null });
+      set({ error: null, fsVersion: useStudio.getState().fsVersion + 1 });
       await refreshUndo();
       reselectAfter(res.file!, res.line!);
     },
@@ -57,6 +116,7 @@ export default function App() {
   const onUndoRedo = useCallback(
     async (which: "undo" | "redo") => {
       const res = which === "undo" ? await artic.undo() : await artic.redo();
+      useStudio.getState().set({ fsVersion: useStudio.getState().fsVersion + 1 });
       await refreshUndo();
       if (res) {
         const sel = useStudio.getState().selected;
@@ -118,8 +178,11 @@ export default function App() {
       <div className="main">
         {serverUrl ? (
           <>
-            <LayersPanel send={send} />
-            <Preview iframeRef={iframeRef} send={send} />
+            <LeftPanel send={send} />
+            <div className="center-col">
+              <Preview iframeRef={iframeRef} send={send} />
+              <Dock />
+            </div>
             <PropertiesPanel onEdit={onEdit} />
           </>
         ) : (
