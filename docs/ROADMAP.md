@@ -8,18 +8,20 @@ Monorepo scaffolding, ARCHITECTURE.md, PRD, ADRs 0001–0008, bridge protocol sp
 
 **Exit criteria:** docs internally consistent; repo published to GitHub.
 
-## Phase 1 — Vertical MVP (Vite + Tailwind + React 18 only)
+## Phase 1 — Vertical MVP (Vite + Tailwind + React 18 only) ✅
 
 The narrowest slice that proves the whole loop:
 
-- Open a project; detect Vite; `artic setup` installs `@artic/bridge` plugin via config codemod.
-- DevServerManager launches the project's dev script (node-pty), detects the port, embeds it in a `WebContentsView`.
-- **Test mode**: interactive preview.
-- **Design mode**: hover/select overlay with measurements; layers panel (component tree); properties panel.
-- Edit Tailwind `className` (spacing, color, typography, layout) and literal text → write-back via recast → HMR reload → re-selection survives.
-- Live CSS override for instant feedback; debounced write-back; undo/redo command stack.
+- ✅ Open a project (dialog or `ARTIC_PROJECT` path); detect Vite; `artic setup` installs the `@artic/bridge` plugin via config codemod + local dependency link.
+- ✅ DevServerManager launches the project's dev script, parses the port (ANSI-safe), embeds the app in the preview.
+- ✅ **Test mode**: interactive preview (overlay releases the pointer).
+- ✅ **Design mode**: hover/select overlay with component label and size measurement; layers panel (component tree from the bridge); properties panel (text, raw Tailwind classes, quick controls for size/weight/padding/radius/colors, element source code).
+- ✅ Edit Tailwind `className` and literal text → write-back via recast/offset-splice → HMR reload → re-selection by file+line survives.
+- ✅ Undo/redo command stack (⌘Z/⇧⌘Z); computed `className`/mixed children degrade to explicit errors, never wrong writes.
 
-**Exit criteria:** visually edit a real Vite+Tailwind project and get a clean, minimal `git diff` containing only intended changes.
+**Exit criteria — verified by `apps/studio/e2e/phase1.mjs` (Playwright-Electron):** visually edited the [vite-react-tailwind](https://github.com/JoelBerus/vite-react-tailwind) demo; diff contained only the intended lines in `Hero.tsx`; undo restored a clean tree.
+
+*Deferred to Phase 2:* live CSS override pre-write-back (HMR latency proved acceptable), ⌥ distance measurements, double-click text editing in the canvas, preview in `WebContentsView` (Phase 1 uses an iframe inside the renderer — revisit ADR-0004 when embedded DevTools lands).
 
 ## Phase 2 — Any bundler + code & debug panels
 

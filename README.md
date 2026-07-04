@@ -4,7 +4,15 @@
 
 Artic is a desktop visual editor + AI-first IDE for React. It runs your actual React app live — dev server, HMR and all — and lets you select and edit elements Figma-style (styles, layout, text, variants). Every change is written back to your source code as a clean, reviewable diff. No proprietary format, no lock-in: Artic edits the project you already have.
 
-> **Status: demo (Phase 0 — Architecture).** This repository currently contains the full technical design, ADRs, roadmap, and agent definitions. Implementation starts with [Phase 1](docs/ROADMAP.md). The reference project Artic opens and edits lives at [vite-react-tailwind](https://github.com/JoelBerus/vite-react-tailwind).
+> **Status: demo (Phase 1 — vertical MVP working).** Artic opens a real Vite + React + Tailwind project, runs its dev server embedded, and lets you select elements Figma-style and edit text/Tailwind classes with clean, undoable diffs written back to source. See the [roadmap](docs/ROADMAP.md). The reference project lives at [vite-react-tailwind](https://github.com/JoelBerus/vite-react-tailwind).
+
+![Artic Phase 1 editor](docs/assets/phase1-editor.png)
+
+```bash
+pnpm install && pnpm build
+ARTIC_PROJECT=../vite-react-tailwind pnpm --filter @artic/studio exec electron .   # or open a folder from the UI
+node apps/studio/e2e/phase1.mjs   # Playwright-Electron exit-criteria test
+```
 
 ## Why Artic
 
